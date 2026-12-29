@@ -123,6 +123,7 @@
     import * as THREE from "three";
     import { RoomEnvironment } from "three/addons/environments/RoomEnvironment.js";
     import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
+    import { MeshoptDecoder } from "three/addons/libs/meshopt_decoder.module.js";
 
     // ========== Cấu hình ==========
     const MODEL_URL = "./robot.glb";
@@ -263,6 +264,8 @@
       actions.nod.setLoop(THREE.LoopRepeat, 1);
       actions.wave.clampWhenFinished = true;
       actions.nod.clampWhenFinished = true;
+      actions.phone.setLoop(THREE.LoopOnce);
+      actions.phone.clampWhenFinished = true;
       mixer.addEventListener("finished", () => play("idle"));
 
       currentAction = actions.idle.play();
@@ -277,7 +280,7 @@
       restartInactiveTimer();
     }
 
-    new GLTFLoader().load(MODEL_URL, onModelLoaded, undefined, (error) => {
+    new GLTFLoader().setMeshoptDecoder(MeshoptDecoder).load(MODEL_URL, onModelLoaded, undefined, (error) => {
       bubble.textContent = "Không tải được model: " + error.message;
     });
 
@@ -341,6 +344,7 @@
         activeCard = null;
         bubble.textContent = GREETING;
       };
+      if (index === 0) card.addEventListener("click", () => play("phone")); // AI Chatbox: nghe điện thoại
       card.addEventListener("pointerenter", enter);
       card.addEventListener("focus", enter);
       card.addEventListener("pointerleave", leave);
@@ -434,6 +438,7 @@
         targetYaw = pointer.x * 0.9;
         targetPitch = -pointer.y * 0.15;
       }
+      if (currentAction === actions.phone) targetYaw = targetPitch = 0; // tránh đầu chạm vào tay
       look.yaw = damp(look.yaw, targetYaw, 6, dt);
       look.pitch = damp(look.pitch, targetPitch, 6, dt);
       robot.rotation.y = yaw;
